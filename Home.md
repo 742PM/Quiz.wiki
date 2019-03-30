@@ -1,5 +1,9 @@
 # Welcome to the ComplexityBot Wiki!
 
+Not much done at the moment, but we are working on it
+![](https://media.giphy.com/media/3s20FtLLEdmTUm4fp5/giphy.gif)
+---
+
 ### *Here are some useful links to other Wiki Pages:*
 * [Plans, Ideas and our Strategy](https://github.com/complexitybot/Quiz/wiki/Main-Idea-&-Strategy)
 * [Architecture](https://github.com/complexitybot/Quiz/wiki/Architecture)
