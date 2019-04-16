@@ -13,7 +13,7 @@
 > `const`,  `const1`,  `const2`...
 * Переменные цикла (`i`, `j`,`k`): `loop_var`
 > `for (var {{loop_var}} = i;;) {}`
-* Константы: 'const'
+* Константы: `const`
 
 ## Примеры
 Можно найти примеры создания шаблонов в тестах на TemplateTaskGenerator.
