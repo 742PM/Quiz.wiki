@@ -14,14 +14,157 @@
 TODO: в постановку своей задачи надо добавить детали реализации
 
 # **2. Постановка своей собственной задачи**   
-Наш проект довольно объемный, уже на данный момент написана большая кодовая база. Моя основная задача в данном проекте - создание слоя визуальной части сервиса - Telegram бот.
+Наш проект довольно объемный, уже на данный момент написана большая кодовая база. Моя основная задача в данном проекте - создание слоя визуальной части сервиса - Telegram бот. 
 
 # **3. Описание архитектуры решения**   
 Грамотное создание диалогов -- весьма нетривиальная задача. Архитектурным решением данной задачи является конечный трансдьюсер, входной язык которого составляют сообщения пользователя, а выходной - заранее заготовленные ответы. Ниже приведен автомат, визуализирующий данный трансдьюссер. 
 ![FSM](https://i.imgur.com/t7nEfkQ.png)
 
 # **4. Подробное описание своего участка работы.**   
-TODO
+### Механика
+* Все задания разбиты на уровни. Уровень определяет тему заданий. Чтобы пройти уровень, нужно заполнить прогрессбар уровня до конца.
+Level 1️⃣. Progress: 🔘🔘🔘🔘⚫️
+* Внутри уровня много генераторов. Каждый генератор объявляет сколько ячеек прогресс бара он добавляет. Корректный ответ — +1, Ошибка — -1, но только если правильных ответов на задачи этого генератора больше, чем неправильных.
+* Прохождение уровня может открывать возможность прохождения других уровней.
+* В любой момент можно перейти на любой из открытых уровней и продолжить упражняться там.
+* При неудачном ответе можно запросить объяснения.
+
+### Сердцем телеграм бота служит StateMachine, в котором есть метод GetNextState:
+```csharp
+ public interface IStateMachine<TCommand>
+    {
+        (State state, TCommand command) GetNextState<TState, TTransition>(TState currentState, TTransition transition)
+            where TState : State where TTransition : Transition;
+    }
+```
+### Данный метод принимает текущее состояние и переход, по которому мы в него попали. На основе этого, StateMachine выдает новое состояние в ДКА.
+```csharp
+public (State state, ICommand command) GetNextState<TState, TTransition>(
+            TState currentState,
+            TTransition transition) where TState : State where TTransition : Transition
+        {
+            switch ((state: currentState, transition: transition))
+            {
+                case var t when t.transition is HelpTransition:
+                    return (new TopicSelectionState(), new SelectTopicCommand());
+                case var t when t.transition is FeedbackTransition:
+                    return (new TopicSelectionState(), new FeedBackCommand());
+                case var t when t.state is UnknownUserState:
+                    return (new TopicSelectionState(), new SelectTopicCommand());
+                case var t when t.state is ReportState reportState:
+                    return ProcessReportState(reportState, t.transition);
+                case var t when t.state is TopicSelectionState topicSelectionState:
+                    return ProcessTopicSelectionState(topicSelectionState, t.transition);
+                case var t when t.state is LevelSelectionState levelSelectionState:
+                    return ProcessLevelSelectionState(levelSelectionState, t.transition);
+                case var t when t.state is TaskState taskState:
+                    return ProcessTaskState(taskState, t.transition);
+            }
+            return default;
+        }
+```
+
+### Контроллер к Mongo:
+```csharp
+using System;
+using MongoDB.Driver;
+
+namespace QuizBotCore.Database
+{
+    public class MongoUserRepository : IUserRepository
+    {
+        public const string CollectionName = "telegramUsers";
+
+        private readonly IMongoCollection<UserEntity> userCollection;
+
+        public MongoUserRepository(IMongoDatabase database)
+        {
+            userCollection = database.GetCollection<UserEntity>(CollectionName);
+        }
+
+        public UserEntity Insert(UserEntity user)
+        {
+            userCollection.InsertOne(user);
+            return user;
+        }
+
+        public UserEntity FindById(Guid id)
+        {
+            return userCollection.Find(u => u.Id == id).SingleOrDefault();
+        }
+
+        public UserEntity FindByTelegramId(long telegramId)
+        {
+            return userCollection.Find(u => u.TelegramId == telegramId).SingleOrDefault();
+        }
+
+        public void Update(UserEntity user)
+        {
+            userCollection.ReplaceOne(u => u.Id == user.Id, user);
+        }
+
+        public void Delete(Guid id)
+        {
+            userCollection.DeleteOne(u => u.Id == id);
+        }
+
+        public UserEntity UpdateOrInsert(UserEntity user)
+        {
+            userCollection.ReplaceOne(u => u.Id == user.Id, user, new UpdateOptions {IsUpsert = true});
+            return user;
+        }
+    }
+}
+
+```
+### MVC Контроллер, принимающий обновления с Telegram по URI: `api/update`
+```csharp
+[Route("api/[controller]")]
+    public class UpdateController : Controller
+    {
+        // POST api/update
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] Update update)
+        {
+            Chat chat = null;
+            switch (update.Type)
+            {
+                case UpdateType.Message:
+                    chat = update.Message.Chat;
+                    break;
+                case UpdateType.CallbackQuery:
+                    chat = update.CallbackQuery.Message.Chat;
+                    await botService.Client.AnswerCallbackQueryAsync(update.CallbackQuery.Id);
+                    break;
+                default:
+                    return Ok();
+            }
+            var userCommand = updateService.ProcessMessage(update);
+            var serviceManager = new ServiceManager(quizService, userRepository, logger);
+            await userCommand.ExecuteAsync(chat, botService.Client, serviceManager);
+            return Ok();
+        }
+    }
+```
+### Было принято решение писать бота на основе WebHook, поэтому по мере поступления новых сообщений сервер Telegram отправляет их нашему боту.
+
+```csharp
+public interface IUpdateService
+    {
+        ICommand ProcessMessage(Update update);
+    }
+
+ public ICommand ProcessMessage(Update update)
+        {       
+            var userEntity = userRepository.FindByTelegramId(userId) ??
+                            userRepository.Insert(new UserEntity(new UnknownUserState(), userId, Guid.NewGuid(), 0));
+            var state = userEntity.CurrentState;
+            var transition = parser.Parse(state, update, quizService, logger);
+            var (currentState, currentCommand) = stateMachine.GetNextState(state, transition);         
+            userRepository.Update(new UserEntity(currentState, userId, userEntity.Id, userEntity.MessageId));
+            return currentCommand;
+        }
+```
 
 # **5. Скриншоты, демонстрирующие работу.**   
 > * **Сообщение после прохождение уровня**   
