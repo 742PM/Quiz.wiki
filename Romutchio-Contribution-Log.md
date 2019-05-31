@@ -63,8 +63,56 @@ public (State state, ICommand command) GetNextState<TState, TTransition>(
             return default;
         }
 ```
+### MVC Контроллер, принимающий обновления с Telegram по URI: `api/update`
+```csharp
+[Route("api/[controller]")]
+    public class UpdateController : Controller
+    {
+        // POST api/update
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] Update update)
+        {
+            Chat chat = null;
+            switch (update.Type)
+            {
+                case UpdateType.Message:
+                    chat = update.Message.Chat;
+                    break;
+                case UpdateType.CallbackQuery:
+                    chat = update.CallbackQuery.Message.Chat;
+                    await botService.Client.AnswerCallbackQueryAsync(update.CallbackQuery.Id);
+                    break;
+                default:
+                    return Ok();
+            }
+            var userCommand = updateService.ProcessMessage(update);
+            var serviceManager = new ServiceManager(quizService, userRepository, logger);
+            await userCommand.ExecuteAsync(chat, botService.Client, serviceManager);
+            return Ok();
+        }
+    }
+```
+### Было принято решение писать бота на основе WebHook, поэтому по мере поступления новых сообщений сервер Telegram отправляет их нашему боту.
 
-### Контроллер к Mongo:
+```csharp
+public interface IUpdateService
+    {
+        ICommand ProcessMessage(Update update);
+    }
+
+ public ICommand ProcessMessage(Update update)
+        {       
+            var userEntity = userRepository.FindByTelegramId(userId) ??
+                            userRepository.Insert(new UserEntity(new UnknownUserState(), userId, Guid.NewGuid(), 0));
+            var state = userEntity.CurrentState;
+            var transition = parser.Parse(state, update, quizService, logger);
+            var (currentState, currentCommand) = stateMachine.GetNextState(state, transition);         
+            userRepository.Update(new UserEntity(currentState, userId, userEntity.Id, userEntity.MessageId));
+            return currentCommand;
+        }
+```
+
+### Поскольку пользователей телеграм необходимо где-то хранить, была выбрана база данных MongoDB. Для удобного использования, был написан контроллер к ней:
 ```csharp
 using System;
 using MongoDB.Driver;
@@ -117,76 +165,28 @@ namespace QuizBotCore.Database
 }
 
 ```
-### MVC Контроллер, принимающий обновления с Telegram по URI: `api/update`
-```csharp
-[Route("api/[controller]")]
-    public class UpdateController : Controller
-    {
-        // POST api/update
-        [HttpPost]
-        public async Task<IActionResult> Post([FromBody] Update update)
-        {
-            Chat chat = null;
-            switch (update.Type)
-            {
-                case UpdateType.Message:
-                    chat = update.Message.Chat;
-                    break;
-                case UpdateType.CallbackQuery:
-                    chat = update.CallbackQuery.Message.Chat;
-                    await botService.Client.AnswerCallbackQueryAsync(update.CallbackQuery.Id);
-                    break;
-                default:
-                    return Ok();
-            }
-            var userCommand = updateService.ProcessMessage(update);
-            var serviceManager = new ServiceManager(quizService, userRepository, logger);
-            await userCommand.ExecuteAsync(chat, botService.Client, serviceManager);
-            return Ok();
-        }
-    }
-```
-### Было принято решение писать бота на основе WebHook, поэтому по мере поступления новых сообщений сервер Telegram отправляет их нашему боту.
-
-```csharp
-public interface IUpdateService
-    {
-        ICommand ProcessMessage(Update update);
-    }
-
- public ICommand ProcessMessage(Update update)
-        {       
-            var userEntity = userRepository.FindByTelegramId(userId) ??
-                            userRepository.Insert(new UserEntity(new UnknownUserState(), userId, Guid.NewGuid(), 0));
-            var state = userEntity.CurrentState;
-            var transition = parser.Parse(state, update, quizService, logger);
-            var (currentState, currentCommand) = stateMachine.GetNextState(state, transition);         
-            userRepository.Update(new UserEntity(currentState, userId, userEntity.Id, userEntity.MessageId));
-            return currentCommand;
-        }
-```
 
 # **5. Скриншоты, демонстрирующие работу.**   
-> * **Сообщение после прохождение уровня**   
-> ![](https://i.imgur.com/uOc2XGh.png)
-
-> * **После репорта, сообщение прилетает в специальный чат в таком виде:** 
-> ![](https://i.imgur.com/gGj3cIi.png)
-
-> * **Пользователь нажал на кнопку "Пожаловаться на задачу" и сообщил об ошибке:**
-> ![](https://i.imgur.com/QbX1phu.png)
-
-> * **Отображение задачи**     
-> ![](https://i.imgur.com/U6jRvsD.png)
-
 > * **Приветственное сообщение**      
 > ![](https://i.imgur.com/T3Sd974.png)
 
-> * **Обратная связь**      
+> * **Обратная связь (вызов посредством команды /feedback)**      
 > ![](https://i.imgur.com/b1hAq2I.png)
 
 > * **Выбор уровня**    
 > ![](https://i.imgur.com/pQDyRD1.png)
+
+> * **Отображение задачи**     
+> ![](https://i.imgur.com/U6jRvsD.png)
+
+> * **Сообщение после прохождение уровня**   
+> ![](https://i.imgur.com/uOc2XGh.png)
+
+> * **Пользователь нажал на кнопку "Пожаловаться на задачу" и сообщил об ошибке:**
+> ![](https://i.imgur.com/QbX1phu.png)
+
+> * **После репорта, сообщение прилетает в специальный чат в таком виде:** 
+> ![](https://i.imgur.com/gGj3cIi.png)
 
 # **6. Литература:**    
 http://kadm.imkn.urfu.ru/files/shurzam.pdf      
