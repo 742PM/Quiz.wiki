@@ -73,6 +73,8 @@ TODO: ЗАПОЛНИ!
 TODO: ДОБАВЬ СКРИНШОТЫ
 
 # **6. Литература:**    
-http://kadm.imkn.urfu.ru/files/shurzam.pdf      
-https://telegrambots.github.io/book/  
-TODO: ДОБАВЬ ЛИТЕРАТУРУ
+Языки, грамматики, распознаватели - А. П. Замятин, А. М. Шур, 2007
+
+Telegram Bots Book @ https://telegrambots.github.io/book/ 
+
+ASP.NET Core in Action - Andrew Lock, 2018
