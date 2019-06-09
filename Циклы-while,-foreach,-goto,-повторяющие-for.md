@@ -1,5 +1,5 @@
 HJSON
-```csharp
+```hjson
 {
   name: Romutchio's test
   description: Описание: Задачи на разные алгоритмы и разные сложности
