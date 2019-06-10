@@ -343,7 +343,7 @@
           hints: 
           [
               ImmutableList представляется в виде дерева :)
-              Почитай [документацию] по ImmutableList(https://docs.microsoft.com/en-us/dotnet/api/system.collections.immutable.immutablelist-1)
+              Почитай [документацию](https://docs.microsoft.com/en-us/dotnet/api/system.collections.immutable.immutablelist-1) по ImmutableList
           ]
           answer: Θ(log(list.Count()))
           streak: 1
