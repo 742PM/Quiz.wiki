@@ -1,13 +1,12 @@
 ```js
 {
-  name: Сложность алгоритмов
-  description: Описание: Задачи на разные алгоритмы и разные сложности
+  name: Antons test
+  description: Задачи на разные алгоритмы и разные сложности
   levels:
   [
     {
       next_levels:
       [
-        1
       ]
       description: Двойные зависимые циклы
       number: 0
@@ -28,15 +27,15 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} += {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{to1}}; {{loop_var2}} += {{loop_var1}})
-            	  {{simple_operation1}}
+            	  {{get_loop_body loop_var1}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма
           hints: 
           [
             Вспомни гармонический ряд :)
           ]
           answer: Θ({{to1}} {{multiply}} log({{to1}}))
-          streak: 3
+          streak: 2
         }
         #18
         {
@@ -52,9 +51,9 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} += {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{to1}}; {{loop_var2}} *= {{loop_var1}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: ['log({{to1}}) * li({{to1}}) = ?']
           answer: Θ({{to1}})
           streak: 3
@@ -73,9 +72,9 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} += {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{loop_var1}}; {{loop_var2}} += {{iter2}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: 
           [
             Вспомни арифметическую прогрессию
@@ -97,9 +96,9 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} += {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{loop_var1}}; {{loop_var2}} *= {{iter2}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: 
           [
             Как можно посчитать логарифм факториала? 
@@ -122,9 +121,9 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} *= {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{to1}}; {{loop_var2}} += {{loop_var1}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: 
           [
             Похоже на прогрессию...
@@ -147,9 +146,9 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} *= {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{to1}}; {{loop_var2}} *= {{loop_var1}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: 
           [
             Это же гармонический ряд, не так ли?
@@ -165,16 +164,16 @@
             Θ({{to1}})
             Θ(log({{to1}}){{multiply}}log(log({{to1}})))
             Θ(1)
-            Θ({{to1}})
+            Θ({{sqrt;to1}})
             Θ({{to1}}²)
           ]
           text:
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} *= {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{loop_var1}}; {{loop_var2}} += {{iter1}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: 
           [
             Кажется, что-то связанное с геометрией...
@@ -182,14 +181,14 @@
             Это же сумма геометрической прогрессии!
           ]
           answer: Θ({{to1}})
-          streak: 4
+          streak: 2
         }
-        #25      
+        #26      
         {
           possible_answers:
           [
             Θ(log({{to1}}))
-            Θ({{to1}})
+            Θ({{sqrt;to1}})
             Θ(1)
             Θ({{to1}})
             Θ({{to1}}²)
@@ -198,9 +197,9 @@
             '''
             for (var {{loop_var1}} = {{from1}}; {{loop_var1}} < {{to1}}; {{loop_var1}} *= {{iter1}})
               for (var {{loop_var2}} = {{from2}}; {{loop_var2}} < {{loop_var1}}; {{loop_var2}} *= {{iter1}})
-            	  {{simple_operation1}}
+            	  {{any_of [simple_operation1, get_loop_body loop_var2, get_loop_body loop_var1]}}
             '''
-          question: Оцените временную сложность данного алгоритма:
+          question: Оцени временную сложность данного алгоритма:
           hints: 
           [
             Кажется, что-то связанное с арифметикой...
@@ -208,10 +207,11 @@
             Это же арифметическая прогрессия!
           ]
           answer: Θ(log{{pow2}}({{to1}}))
-          streak: 4
+          streak: 2
         }
       ]
     }
   ]
 }
+
 ```
