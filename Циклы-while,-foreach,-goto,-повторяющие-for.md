@@ -1,7 +1,7 @@
 HJSON
 ```hjson
 {
-  name: Romutchio's test
+  name: While & Foreach
   description: Описание: Задачи на разные алгоритмы и разные сложности
   levels:
   [
@@ -142,7 +142,7 @@ HJSON
           text:
             '''
             var c = 0;
-            var words = new string[{{to1}}] {...} // {{to1}} слов, длины {{to2}}
+            var words = new string[{{to1}}] {...} // {{to1}} слов, длины const
             foreach(var word in words):
               foreach(var letter in word):
                   if (letter == 'a'):
@@ -151,38 +151,12 @@ HJSON
           question: Оцени временную сложность данного алгоритма:
           hints: 
           [
-            Θ(N * W), N - длина массива; W - длина каждого слова
+            Θ(const * N), где N - размер массива
           ]
           answer: Θ({{to1}})
           streak: 2
         }
-        {
-          possible_answers:
-          [
-            Θ(log({{to1}}))
-            Θ({{to1}}⁴)
-            Θ(√{{to1}})
-            Θ({{to1}}³)
-            Θ({{to1}}²)
-          ]
-          text:
-            '''
-            var array = new char[{{to1}}]{...}
-            var totalString = String.Empty;
-            foreach(var {{loop_var1}} in array)
-              foreach(var {{loop_var2}} in array)
-                totalString += "(" + {{loop_var1}} + ", " + {{loop_var2}} + ")";
-            '''
-          question: Оцени временную сложность данного алгоритма:
-          hints: 
-          [
-            Обрати внимание на сложность операции конкатенации строк
-            Конкатенация K символов Θ(K²) 
-            Конкатенация N² строк Θ((N²)²) == Θ(N⁴).
-          ]
-          answer: Θ({{to1}}⁴)
-          streak: 2
-        }
+      
         {
           possible_answers:
           [
@@ -195,10 +169,18 @@ HJSON
           text:
             '''
             var list = new List<int>();
-            var {{from1}} = 0;
-            while({{from1}} < {{to1}})
-              while({{from2}} < {{from1}})
-                list.Add({{from1}} * {{from2}}); // ← аморт. оценка Θ(1)
+            var {{loop_var1}} = 0;
+            var {{loop_var2}} = 0;
+            while({{loop_var1}} < {{to1}})
+            {
+              while({{loop_var2}} < {{loop_var1}})
+              {
+                list.Add({{loop_var1}} * {{loop_var2}}); // ← аморт. оценка Θ(1)
+                {{loop_var2}}++;
+              }
+              {{loop_var1}}++;
+              {{loop_var2}} = 0;
+            }
             '''
           question: Оцени временную сложность данного алгоритма:
           hints: 
