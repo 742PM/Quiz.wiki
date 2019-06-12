@@ -1,4 +1,4 @@
-Documentation:
+Отчеты:
  - [Romutchio](https://github.com/742PM/Quiz/wiki/LOG:-Romutchio)  
  - [Funfunfine](https://github.com/742PM/Quiz/wiki/LOG:-Anton)  
  - [CGOptimum](https://github.com/742PM/Quiz/wiki/LOG:-CGOptimum)  
